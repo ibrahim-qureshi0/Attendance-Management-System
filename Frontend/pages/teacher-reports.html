@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Reports — AttendEase</title>
+  
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+/* ============================================================
+   Attendance System — Global Styles
+   Aesthetic: Clean institutional with bold navy & amber accent
+   Font: Playfair Display (headings) + DM Sans (body)
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+:root {
+  --navy:       #0d1b4b;
+  --navy-mid:   #1a2e6e;
+  --navy-light: #2a4494;
+  --amber:      #f5a623;
+  --amber-dark: #d4891a;
+  --red:        #e53935;
+  --green:      #2e7d32;
+  --bg:         #f0f3fb;
+  --surface:    #ffffff;
+  --text:       #0d1b4b;
+  --text-muted: #6b7aaa;
+  --border:     #dde3f5;
+  --shadow:     0 4px 24px rgba(13,27,75,0.10);
+  --radius:     12px;
+  --radius-sm:  8px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.6;
+}
+
+h1, h2, h3 { font-family: 'Playfair Display', serif; }
+
+a { text-decoration: none; color: inherit; }
+
+/* ── Layout ── */
+.app-layout {
+  /* display: grid;
+  grid-template-columns: 240px 1fr; */
+  min-height: 100vh;
+}
+
+/* ── Sidebar ── */
+.sidebar {
+  background: var(--navy);
+  color: white;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0; left: 0;
+  height: 100vh;
+  width: 240px;
+  z-index: 100;
+  transition: transform 0.3s;
+}
+
+.sidebar-logo {
+  padding: 28px 24px 20px;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+.sidebar-logo h2 {
+  font-size: 1.2rem;
+  color: white;
+  letter-spacing: 0.5px;
+}
+.sidebar-logo span {
+  font-size: 0.72rem;
+  color: var(--amber);
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+}
+
+.sidebar-nav { flex: 1; padding: 16px 0; overflow-y: auto; }
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 24px;
+  color: rgba(255,255,255,0.75);
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  border-left: 3px solid transparent;
+}
+.nav-item:hover, .nav-item.active {
+  color: white;
+  background: rgba(255,255,255,0.07);
+  border-left-color: var(--amber);
+}
+.nav-item svg { width: 18px; height: 18px; flex-shrink: 0; }
+
+.sidebar-footer {
+  padding: 20px 24px;
+  border-top: 1px solid rgba(255,255,255,0.1);
+}
+.user-badge {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.user-avatar {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: var(--amber);
+  color: var(--navy);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+.user-info small { display: block; font-size: 0.72rem; color: rgba(255,255,255,0.5); }
+.user-info span  { font-size: 0.85rem; color: white; font-weight: 500; }
+
+/* ── Main Content ── */
+.main-content {
+  margin-left: 240px;
+  padding: 32px;
+  min-height: 100vh;
+}
+
+.page-header {
+  margin-bottom: 28px;
+}
+.page-header h1 { font-size: 1.75rem; color: var(--navy); }
+.page-header p  { color: var(--text-muted); font-size: 0.9rem; margin-top: 4px; }
+
+/* ── Cards ── */
+.card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 24px;
+  border: 1px solid var(--border);
+}
+
+.card-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.1rem;
+  margin-bottom: 16px;
+  color: var(--navy);
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.stat-card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 20px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  position: relative;
+  overflow: hidden;
+}
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: var(--amber);
+}
+.stat-card .stat-label { font-size: 0.78rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.8px; }
+.stat-card .stat-value { font-size: 2rem; font-weight: 700; color: var(--navy); margin: 4px 0; }
+.stat-card .stat-icon  { position: absolute; top: 16px; right: 16px; opacity: 0.12; }
+.stat-card .stat-icon svg { width: 40px; height: 40px; fill: var(--navy); }
+
+/* ── Buttons ── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-radius: var(--radius-sm);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: all 0.2s;
+}
+.btn-primary   { background: var(--navy); color: white; }
+.btn-primary:hover { background: var(--navy-mid); transform: translateY(-1px); box-shadow: 0 6px 18px rgba(13,27,75,0.25); }
+.btn-amber     { background: var(--amber); color: var(--navy); }
+.btn-amber:hover { background: var(--amber-dark); }
+.btn-outline   { background: transparent; color: var(--navy); border: 2px solid var(--border); }
+.btn-outline:hover { border-color: var(--navy); }
+.btn-danger    { background: var(--red); color: white; }
+.btn-sm        { padding: 6px 14px; font-size: 0.8rem; }
+.btn-icon      { padding: 8px; border-radius: 8px; }
+
+/* ── Forms ── */
+.form-group { margin-bottom: 18px; }
+.form-label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--navy); margin-bottom: 6px; }
+.form-control {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.9rem;
+  color: var(--text);
+  background: #fafbff;
+  transition: border-color 0.2s;
+  outline: none;
+}
+.form-control:focus { border-color: var(--navy-light); background: white; }
+
+select.form-control { cursor: pointer; }
+
+/* ── Table ── */
+.table-wrap { overflow-x: auto; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+thead tr { background: var(--navy); color: white; }
+thead th { padding: 12px 16px; text-align: left; font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.6px; }
+tbody tr { border-bottom: 1px solid var(--border); transition: background 0.15s; }
+tbody tr:hover { background: #f5f8ff; }
+tbody td { padding: 12px 16px; color: var(--text); }
+
+.badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+.badge-present { background: #e8f5e9; color: var(--green); }
+.badge-absent  { background: #ffebee; color: var(--red); }
+.badge-late    { background: #fff3e0; color: #e65100; }
+.badge-admin   { background: #ede7f6; color: #4527a0; }
+.badge-teacher { background: #e3f2fd; color: #0d47a1; }
+.badge-student { background: #e8f5e9; color: #2e7d32; }
+
+/* ── Attendance Toggle (present/absent buttons) ── */
+.att-toggle { display: flex; gap: 4px; }
+.att-btn {
+  padding: 5px 12px;
+  border: 1.5px solid var(--border);
+  border-radius: 6px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  background: white;
+  color: var(--text-muted);
+  transition: all 0.15s;
+}
+.att-btn.present.active { background: #e8f5e9; border-color: var(--green); color: var(--green); }
+.att-btn.absent.active  { background: #ffebee; border-color: var(--red);   color: var(--red);   }
+.att-btn.late.active    { background: #fff3e0; border-color: #e65100;      color: #e65100;      }
+
+/* ── Percentage bar ── */
+.pct-bar { width: 100%; background: var(--border); border-radius: 4px; height: 6px; margin-top: 4px; overflow: hidden; }
+.pct-fill { height: 100%; border-radius: 4px; background: var(--green); transition: width 0.4s; }
+.pct-fill.low { background: var(--red); }
+.pct-fill.mid { background: var(--amber); }
+
+/* ── Alerts ── */
+.alert { padding: 12px 16px; border-radius: var(--radius-sm); font-size: 0.875rem; margin-bottom: 16px; display: flex; align-items: center; gap: 10px; }
+.alert-success { background: #e8f5e9; color: var(--green); border-left: 4px solid var(--green); }
+.alert-error   { background: #ffebee; color: var(--red);   border-left: 4px solid var(--red); }
+.alert-info    { background: #e3f2fd; color: #0d47a1;      border-left: 4px solid #1565c0; }
+
+/* ── Modal ── */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(13,27,75,0.45);
+  backdrop-filter: blur(3px);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 1000;
+  opacity: 0; pointer-events: none; transition: opacity 0.2s;
+}
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+.modal {
+  background: white;
+  border-radius: var(--radius);
+  padding: 32px;
+  width: 100%;
+  max-width: 480px;
+  box-shadow: 0 20px 60px rgba(13,27,75,0.25);
+  transform: translateY(20px); transition: transform 0.2s;
+}
+.modal-overlay.open .modal { transform: translateY(0); }
+.modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+.modal-title  { font-family: 'Playfair Display', serif; font-size: 1.2rem; }
+.modal-close  { background: none; border: none; cursor: pointer; padding: 4px; color: var(--text-muted); }
+
+/* ── Loader ── */
+.loader {
+  display: inline-block; width: 20px; height: 20px;
+  border: 2px solid rgba(255,255,255,0.3);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── Utilities ── */
+.flex { display: flex; }
+.flex-between { display: flex; justify-content: space-between; align-items: center; }
+.gap-8  { gap: 8px; }
+.gap-12 { gap: 12px; }
+.mb-16  { margin-bottom: 16px; }
+.mb-24  { margin-bottom: 24px; }
+.text-muted { color: var(--text-muted); }
+.text-sm    { font-size: 0.82rem; }
+.hidden     { display: none !important; }
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+  .app-layout { grid-template-columns: 1fr; }
+  .sidebar { transform: translateX(-100%); }
+  .sidebar.open { transform: translateX(0); }
+  .main-content { margin-left: 0; padding: 16px; }
+  .stat-grid { grid-template-columns: 1fr 1fr; }
+}
+
+  </style>
+</head>
+<body>
+<div class="app-layout">
+  <div class="main-content">
+    <div class="page-header flex-between">
+      <div>
+        <h1>Attendance Reports</h1>
+        <p>View & export attendance summaries</p>
+      </div>
+      <div class="flex gap-8">
+        <button class="btn btn-outline" onclick="exportFile('pdf')">📄 Export PDF</button>
+        <button class="btn btn-amber"   onclick="exportFile('excel')">📊 Export Excel</button>
+      </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="card mb-24">
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:16px;align-items:end">
+        <div class="form-group" style="margin:0">
+          <label class="form-label">Subject</label>
+          <select class="form-control" id="filterSubject">
+            <option value="">All Subjects</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin:0">
+          <label class="form-label">From Date</label>
+          <input type="date" class="form-control" id="filterFrom"/>
+        </div>
+        <div class="form-group" style="margin:0">
+          <label class="form-label">To Date</label>
+          <input type="date" class="form-control" id="filterTo"/>
+        </div>
+        <button class="btn btn-primary" onclick="loadReport()">Filter</button>
+      </div>
+    </div>
+
+    <!-- Summary Table -->
+    <div class="card">
+      <h3 class="card-title">Attendance Summary</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Roll No</th><th>Student</th><th>Subject</th>
+              <th>Total</th><th>Present</th><th>Absent</th><th>Attendance %</th>
+            </tr>
+          </thead>
+          <tbody id="reportTbody">
+            <tr><td colspan="7" style="text-align:center;color:#6b7aaa">Click Filter to load report</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<script>
+// ============================================================
+//  Shared utility — all pages import this
+// ============================================================
+
+const API = 'http://localhost:5000/api';
+
+
+// ── Token helpers ──
+const getToken  = () => localStorage.getItem('token');
+const getUser   = () => JSON.parse(localStorage.getItem('user') || 'null');
+const setAuth   = (token, user) => { localStorage.setItem('token', token); localStorage.setItem('user', JSON.stringify(user)); };
+const clearAuth = () => { localStorage.removeItem('token'); localStorage.removeItem('user'); };
+
+// ── Redirect guards ──
+function requireAuth() {
+  if (!getToken()) { window.location.href = '/login.html'; return false; }
+  return true;
+}
+function requireRole(...roles) {
+  const u = getUser();
+  if (!u || !roles.includes(u.role)) {
+    alert('Access denied.');
+    window.location.href = '/login.html';
+    return false;
+  }
+  return true;
+}
+
+// ── API fetch wrapper ──
+async function apiFetch(endpoint, options = {}) {
+  const headers = { 'Content-Type': 'application/json' };
+  const token = getToken();
+  if (token) headers['Authorization'] = `Bearer ${token}`;
+
+  const res = await fetch(`${API}${endpoint}`, { ...options, headers: { ...headers, ...options.headers } });
+
+  if (res.status === 401 || res.status === 403) {
+    clearAuth();
+    window.location.href = '/login.html';
+    return null;
+  }
+
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || 'Request failed');
+  return data;
+}
+
+// ── Toast notifications ──
+function showToast(message, type = 'success') {
+  const existing = document.querySelector('.toast');
+  if (existing) existing.remove();
+
+  const toast = document.createElement('div');
+  toast.className = `toast toast-${type}`;
+  toast.innerHTML = `<span>${message}</span>`;
+  toast.style.cssText = `
+    position:fixed; top:20px; right:20px; z-index:9999;
+    padding:12px 20px; border-radius:10px; font-size:0.875rem; font-weight:500;
+    box-shadow:0 8px 24px rgba(0,0,0,0.15); max-width:340px;
+    animation:slideIn 0.3s ease;
+    background:${type==='success'?'#2e7d32':type==='error'?'#c62828':'#1565c0'};
+    color:white;
+  `;
+  document.head.insertAdjacentHTML('beforeend', `<style>@keyframes slideIn{from{transform:translateX(120%)}to{transform:translateX(0)}}</style>`);
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 3500);
+}
+
+// ── Render sidebar user info ──
+function renderSidebarUser() {
+  const u = getUser();
+  if (!u) return;
+  const nameEl   = document.getElementById('sidebar-user-name');
+  const roleEl   = document.getElementById('sidebar-user-role');
+  const avatarEl = document.getElementById('sidebar-avatar');
+  if (nameEl)   nameEl.textContent   = u.name;
+  if (roleEl)   roleEl.textContent   = u.role.charAt(0).toUpperCase() + u.role.slice(1);
+  if (avatarEl) avatarEl.textContent = u.name.split(' ').map(n=>n[0]).join('').slice(0,2).toUpperCase();
+}
+
+// ── Logout ──
+function logout() {
+  clearAuth();
+  window.location.href = '/login.html';
+}
+
+// ── Format date ──
+function fmtDate(dateStr) {
+  if (!dateStr) return '—';
+  return new Date(dateStr).toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' });
+}
+
+// ── Percentage color class ──
+function pctClass(pct) {
+  if (pct >= 75) return '';
+  if (pct >= 60) return 'mid';
+  return 'low';
+}
+
+// ── Build attendance rows ──
+function buildPctBar(pct) {
+  const cls = pctClass(parseFloat(pct));
+  return `
+    <div class="flex-between" style="gap:8px;min-width:120px">
+      <span style="font-weight:600;color:${parseFloat(pct)>=75?'var(--green)':parseFloat(pct)>=60?'var(--amber)':'var(--red)'}">${pct}%</span>
+      <div class="pct-bar" style="flex:1"><div class="pct-fill ${cls}" style="width:${Math.min(pct,100)}%"></div></div>
+    </div>`;
+}
+
+</script>
+<script>
+// sidebar.js — inject sidebar + topbar into pages
+
+function buildSidebar(activeItem, role) {
+  const navItems = {
+    admin: [
+      { id: 'dashboard', icon: gridIcon(),   label: 'Dashboard',   href: 'admin-dashboard.html' },
+      { id: 'users',     icon: usersIcon(),  label: 'Users',       href: 'admin-users.html' },
+      { id: 'subjects',  icon: bookIcon(),   label: 'Subjects',    href: 'admin-subjects.html' },
+      { id: 'reports',   icon: chartIcon(),  label: 'Reports',     href: 'admin-reports.html' },
+    ],
+    teacher: [
+      { id: 'dashboard', icon: gridIcon(),   label: 'Dashboard',   href: 'teacher-dashboard.html' },
+      { id: 'mark',      icon: checkIcon(),  label: 'Mark Attendance', href: 'teacher-mark.html' },
+      { id: 'reports',   icon: chartIcon(),  label: 'Reports',     href: 'teacher-reports.html' },
+    ],
+    student: [
+      { id: 'dashboard', icon: gridIcon(),   label: 'Dashboard',   href: 'student-dashboard.html' },
+      { id: 'report',    icon: chartIcon(),  label: 'My Attendance', href: 'student-report.html' },
+    ],
+  };
+
+  const items = navItems[role] || navItems.student;
+  const navHtml = items.map(it => `
+    <div class="nav-item ${it.id===activeItem?'active':''}" onclick="window.location.href='${it.href}'">
+      ${it.icon} ${it.label}
+    </div>
+  `).join('');
+
+  const html = `
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <h2>AttendEase</h2>
+        <span>Management System</span>
+      </div>
+      <nav class="sidebar-nav">${navHtml}</nav>
+      <div class="sidebar-footer">
+        <div class="user-badge">
+          <div class="user-avatar" id="sidebar-avatar">??</div>
+          <div class="user-info">
+            <span id="sidebar-user-name">Loading…</span>
+            <small id="sidebar-user-role"></small>
+          </div>
+        </div>
+        <button class="btn btn-outline btn-sm" style="width:100%;margin-top:12px;color:white;border-color:rgba(255,255,255,0.2)" onclick="logout()">Sign Out</button>
+      </div>
+    </aside>
+  `;
+
+  document.body.insertAdjacentHTML('afterbegin', html);
+  renderSidebarUser();
+}
+
+// SVG icons
+function gridIcon()  { return `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h8v8H3V3zm0 10h8v8H3v-8zm10-10h8v8h-8V3zm0 10h8v8h-8v-8z"/></svg>`; }
+function usersIcon() { return `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>`; }
+function bookIcon()  { return `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"/></svg>`; }
+function chartIcon() { return `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 9.2h3V19H5zM10.6 5h2.8v14h-2.8zm5.6 8H19v6h-2.8z"/></svg>`; }
+function checkIcon() { return `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>`; }
+
+</script>
+<script>
+  if (!requireAuth() || !requireRole('teacher','admin')) {}
+  buildSidebar('reports', getUser()?.role);
+
+  async function init() {
+    const subs = await apiFetch('/attendance/subjects');
+    const sel  = document.getElementById('filterSubject');
+    subs.forEach(s => {
+      const opt = document.createElement('option');
+      opt.value = s.id; opt.textContent = `${s.name} (${s.code})`;
+      sel.appendChild(opt);
+    });
+  }
+  init();
+
+  async function loadReport() {
+    const subjectId = document.getElementById('filterSubject').value;
+    const from      = document.getElementById('filterFrom').value;
+    const to        = document.getElementById('filterTo').value;
+
+    let qs = new URLSearchParams();
+    if (subjectId) qs.set('subject_id', subjectId);
+    if (from)      qs.set('from', from);
+    if (to)        qs.set('to', to);
+
+    try {
+      const rows  = await apiFetch(`/attendance/summary?${qs}`);
+      const tbody = document.getElementById('reportTbody');
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#6b7aaa">No records found.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = rows.map(r => {
+        const absent = r.total_classes - r.present_count;
+        const pct    = parseFloat(r.percentage);
+        const color  = pct >= 75 ? 'var(--green)' : pct >= 60 ? 'var(--amber)' : 'var(--red)';
+        return `<tr>
+          <td><strong>${r.roll_number}</strong></td>
+          <td>${r.student_name}</td>
+          <td>${r.subject_name} <small class="text-muted">(${r.code})</small></td>
+          <td>${r.total_classes}</td>
+          <td style="color:var(--green);font-weight:600">${r.present_count}</td>
+          <td style="color:var(--red);font-weight:600">${absent}</td>
+          <td>
+            <div style="display:flex;align-items:center;gap:8px">
+              <span style="font-weight:700;color:${color};min-width:42px">${r.percentage}%</span>
+              <div class="pct-bar" style="flex:1;min-width:80px">
+                <div class="pct-fill ${pct<60?'low':pct<75?'mid':''}" style="width:${Math.min(pct,100)}%"></div>
+              </div>
+            </div>
+          </td>
+        </tr>`;
+      }).join('');
+    } catch(e) { showToast(e.message, 'error'); }
+  }
+
+  async function exportFile(type) {
+    const subjectId = document.getElementById('filterSubject').value;
+    let url = `http://localhost:5000/api/export/${type}`;
+    if (subjectId) url += `?subject_id=${subjectId}`;
+
+    const a = document.createElement('a');
+    a.href = url;
+    // Pass token via header isn't possible for anchor downloads — use query param trick
+    // For a real app, use a signed URL or session cookie
+    a.target = '_blank';
+    a.click();
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login — AttendEase</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --navy: #0d1b4b; --navy-mid: #1a2e6e; --amber: #f5a623;
+      --border: #dde3f5; --red: #e53935;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #f0f3fb;
+    }
+    .left-panel {
+      background: var(--navy);
+      display: flex; flex-direction: column; justify-content: center;
+      padding: 60px; position: relative; overflow: hidden;
+    }
+    .left-panel::before {
+      content: ''; position: absolute; width: 400px; height: 400px;
+      border-radius: 50%; background: rgba(245,166,35,0.08); top: -100px; right: -100px;
+    }
+    .brand { display: flex; align-items: center; gap: 14px; margin-bottom: 48px; }
+    .brand-icon {
+      width: 48px; height: 48px; border-radius: 12px; background: var(--amber);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .brand-icon svg { width: 26px; height: 26px; fill: var(--navy); }
+    .brand-name { font-family: 'Playfair Display', serif; font-size: 1.5rem; color: white; }
+    .brand-name span { display: block; font-family: 'DM Sans', sans-serif; font-size: 0.72rem; font-weight: 500; color: var(--amber); text-transform: uppercase; letter-spacing: 2px; }
+    .hero-text h1 { font-family: 'Playfair Display', serif; font-size: 2.4rem; color: white; line-height: 1.25; margin-bottom: 16px; }
+    .hero-text p  { color: rgba(255,255,255,0.6); font-size: 0.95rem; line-height: 1.7; max-width: 360px; }
+    .features { margin-top: 40px; display: flex; flex-direction: column; gap: 14px; }
+    .feature-item { display: flex; align-items: center; gap: 12px; color: rgba(255,255,255,0.8); font-size: 0.88rem; }
+    .feature-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--amber); flex-shrink: 0; }
+    .right-panel { display: flex; align-items: center; justify-content: center; padding: 60px 40px; }
+    .login-box { width: 100%; max-width: 400px; }
+    .login-box h2 { font-family: 'Playfair Display', serif; font-size: 1.8rem; color: var(--navy); margin-bottom: 6px; }
+    .login-box p  { color: #6b7aaa; font-size: 0.88rem; margin-bottom: 32px; }
+    .form-group { margin-bottom: 20px; }
+    label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--navy); margin-bottom: 6px; }
+    .input-wrap { position: relative; }
+    input {
+      width: 100%; padding: 13px 16px;
+      border: 1.5px solid var(--border); border-radius: 10px;
+      font-family: 'DM Sans', sans-serif; font-size: 0.9rem; color: var(--navy);
+      background: #fafbff; outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    input:focus { border-color: var(--navy-mid); box-shadow: 0 0 0 3px rgba(26,46,110,0.08); background: white; }
+    .toggle-pw {
+      position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+      background: none; border: none; cursor: pointer; color: #6b7aaa; font-size: 1rem; padding: 4px;
+    }
+    .role-select { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-bottom: 24px; }
+    .role-btn {
+      padding: 10px; border: 1.5px solid var(--border); border-radius: 10px;
+      text-align: center; cursor: pointer; font-size: 0.8rem; font-weight: 600;
+      color: #6b7aaa; background: white; transition: all 0.2s;
+    }
+    .role-btn.active { border-color: var(--navy); background: var(--navy); color: white; }
+    .role-btn .role-icon { font-size: 1.3rem; display: block; margin-bottom: 4px; }
+    .btn-login {
+      width: 100%; padding: 14px; background: var(--navy); color: white;
+      border: none; border-radius: 10px;
+      font-family: 'DM Sans', sans-serif; font-size: 1rem; font-weight: 600;
+      cursor: pointer; transition: all 0.2s;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-login:hover { background: var(--navy-mid); transform: translateY(-1px); box-shadow: 0 8px 24px rgba(13,27,75,0.25); }
+    .btn-login:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+    .error-msg {
+      background: #ffebee; color: var(--red); border-left: 4px solid var(--red);
+      padding: 10px 14px; border-radius: 8px; font-size: 0.85rem; margin-bottom: 16px; display: none;
+    }
+    .loader { display: inline-block; width: 16px; height: 16px; border: 2px solid rgba(255,255,255,0.3); border-top-color: white; border-radius: 50%; animation: spin 0.7s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .demo-creds { margin-top: 24px; padding: 14px; background: #f5f8ff; border-radius: 10px; border: 1px solid var(--border); }
+    .demo-creds h4 { font-size: 0.78rem; color: var(--navy); font-weight: 600; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .demo-row { display: flex; justify-content: space-between; font-size: 0.78rem; color: #6b7aaa; padding: 3px 0; }
+    .demo-row strong { color: var(--navy); }
+    @media (max-width: 768px) { body { grid-template-columns: 1fr; } .left-panel { display: none; } }
+  </style>
+</head>
+<body>
+
+<!-- LEFT PANEL -->
+<div class="left-panel">
+  <div class="brand">
+    <div class="brand-icon">
+      <svg viewBox="0 0 24 24"><path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zM5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z"/></svg>
+    </div>
+    <div class="brand-name">AttendEase <span>Management System</span></div>
+  </div>
+  <div class="hero-text">
+    <h1>Track Attendance,<br/>Simply &amp; Smartly</h1>
+    <p>A comprehensive attendance management system for colleges — designed for admins, teachers, and students.</p>
+  </div>
+  <div class="features">
+    <div class="feature-item"><div class="feature-dot"></div>Teacher-controlled attendance marking</div>
+    <div class="feature-item"><div class="feature-dot"></div>Real-time reports &amp; analytics</div>
+    <div class="feature-item"><div class="feature-dot"></div>Export to PDF &amp; Excel</div>
+    <div class="feature-item"><div class="feature-dot"></div>Role-based access for Admin, Teacher, Student</div>
+  </div>
+</div>
+
+<!-- RIGHT PANEL -->
+<div class="right-panel">
+  <div class="login-box">
+    <h2>Welcome back</h2>
+    <p>Sign in to your account to continue</p>
+
+    <div class="role-select">
+      <div class="role-btn active" onclick="selectRole(this)"><span class="role-icon">&#x1F6E1;&#xFE0F;</span>Admin</div>
+      <div class="role-btn"       onclick="selectRole(this)"><span class="role-icon">&#x1F468;&#x200D;&#x1F3EB;</span>Teacher</div>
+      <div class="role-btn"       onclick="selectRole(this)"><span class="role-icon">&#x1F393;</span>Student</div>
+    </div>
+
+    <div class="error-msg" id="errorMsg"></div>
+
+    <div class="form-group">
+      <label for="email">Email Address</label>
+      <input type="email" id="email" placeholder="you@college.edu" autocomplete="email"/>
+    </div>
+
+    <div class="form-group">
+      <label for="password">Password</label>
+      <div class="input-wrap">
+        <input type="password" id="password" placeholder="password123" autocomplete="current-password"/>
+        <button class="toggle-pw" type="button" onclick="togglePw()">&#128065;</button>
+      </div>
+    </div>
+
+    <button class="btn-login" id="loginBtn" onclick="doLogin()">Sign In</button>
+
+    <div class="demo-creds">
+      <h4>Demo Credentials</h4>
+      <div class="demo-row"><span>Admin</span>   <strong>admin@college.edu / password123</strong></div>
+      <div class="demo-row"><span>Teacher</span> <strong>ravi@college.edu / password123</strong></div>
+      <div class="demo-row"><span>Student</span> <strong>arun@student.edu / password123</strong></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  var API_BASE = 'http://localhost:5000/api';
+
+  function selectRole(el) {
+    document.querySelectorAll('.role-btn').forEach(function(b) { b.classList.remove('active'); });
+    el.classList.add('active');
+  }
+
+  function togglePw() {
+    var inp = document.getElementById('password');
+    var btn = document.querySelector('.toggle-pw');
+    if (inp.type === 'password') { inp.type = 'text'; btn.innerHTML = '&#128064;'; }
+    else                         { inp.type = 'password'; btn.innerHTML = '&#128065;'; }
+  }
+
+  document.getElementById('password').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') doLogin();
+  });
+
+  async function doLogin() {
+    var email    = document.getElementById('email').value.trim();
+    var password = document.getElementById('password').value.trim();
+    var errEl    = document.getElementById('errorMsg');
+    var btn      = document.getElementById('loginBtn');
+
+    errEl.style.display = 'none';
+
+    if (!email || !password) {
+      errEl.textContent = 'Please fill in all fields.';
+      errEl.style.display = 'block';
+      return;
+    }
+
+    btn.disabled  = true;
+    btn.innerHTML = '<span class="loader"></span>&nbsp;Signing in...';
+
+    try {
+      var res = await fetch(API_BASE + '/auth/login', {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body:    JSON.stringify({ email: email, password: password })
+      });
+
+      var data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.error || 'Login failed. Check your credentials.');
+      }
+
+      localStorage.setItem('token', data.token);
+      localStorage.setItem('user',  JSON.stringify(data.user));
+
+      // Relative redirects — works when opening HTML files directly
+      var role = data.user.role;
+      if (role === 'admin')        { window.location.href = 'admin-dashboard.html'; }
+      else if (role === 'teacher') { window.location.href = 'teacher-dashboard.html'; }
+      else                         { window.location.href = 'student-dashboard.html'; }
+
+    } catch (err) {
+      errEl.textContent  = err.message;
+      errEl.style.display = 'block';
+      btn.disabled  = false;
+      btn.innerHTML = 'Sign In';
+    }
+  }
+
+  // Auto-redirect if already logged in
+  try {
+    var u = JSON.parse(localStorage.getItem('user') || 'null');
+    if (u && localStorage.getItem('token')) {
+      if (u.role === 'admin')        window.location.href = 'admin-dashboard.html';
+      else if (u.role === 'teacher') window.location.href = 'teacher-dashboard.html';
+      else                           window.location.href = 'student-dashboard.html';
+    }
+  } catch(e) {}
+</script>
+</body>
+</html>
